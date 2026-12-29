@@ -1,0 +1,56 @@
+apt:
+  depends:
+  - libxgc-xrpc-dev (>= 0.2.1-9~)
+  - libxgc-xrpc-udp2 (>= 0.2.1-9~)
+  - libxgc-xrpc3 (>= 0.2.1-9~)
+  - libc6
+  - libgcc1 | libgcc-s1
+  - libstdc++6
+  distribution: bionic,focal,jammy,noble
+  install:
+  - libxgc-chassis-hold-dev
+  packages:
+  - libxgc-chassis-hold2
+  - libxgc-chassis-hold-dev
+id: xgc-chassis-hold
+kind: toolchain-apt
+name: Chassis HOLD
+ownership:
+  paths:
+  - /usr/include/xgc/chassis_hold
+  - /usr/lib/*/libxgc_chassis_hold*.so*
+  - /usr/lib/*/cmake/xgc_chassis_hold
+  - /usr/share/xgc-chassis-hold/contracts
+  - /usr/bin/xgc-hold
+release:
+  apt_versions:
+    bionic: 0.2.0-5~bionic
+    focal: 0.2.0-5~focal
+    jammy: 0.2.0-5~jammy
+    noble: 0.2.0-5~noble
+  ci_workflow: ci.yml
+  dependency_policy:
+    xgc-state-machine: rebuild
+    xgc-xrpc: rebuild
+  ref: main
+  repository: XGroundControl/xgc-chassis-hold
+  requires:
+  - xgc-state-machine
+  - xgc-xrpc
+  workflow: release.yml
+schema: xgc2.product.v1
+summary: Chassis HOLD library shared by the XGC chassis drivers and simulation hosts - a state machine
+  per robot on xgc-state-machine, served as the XRPC capability xgc2.chassis.hold through a udp.v1
+  endpoint (drivers) or an http.v1 adapter (world hosts), with the facade a host instantiates and
+  the xgc-hold tool.
+usage:
+  install: sudo apt install libxgc-chassis-hold-dev
+  notes: C++17. find_package(xgc_chassis_hold CONFIG COMPONENTS core udp http); xgc_chassis_hold::core
+    is the facade ChassisHold, the domain (a state machine per robot) and the JSON service, xgc_chassis_hold::udp
+    adds the udp.v1 endpoint for chassis drivers, xgc_chassis_hold::http adds the adapter that serves
+    xgc2.chassis.hold on a world host's XRPC http.v1 server. The http component needs the XRPC http
+    runtime (libxgc-xrpc3) and libxgc-xrpc-dev. Neither HTTP dependency applies to Bionic. The state
+    machine headers are private build inputs. /usr/bin/xgc-hold is the command line client. Command-gated
+    completion does not confirm physical rest.
+  smoke_test: cmake --find-package -DNAME=xgc_chassis_hold -DCOMPILER_ID=GNU -DLANGUAGE=CXX -DMODE=EXIST
+version: 0.2.0-5

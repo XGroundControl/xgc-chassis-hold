@@ -1,0 +1,101 @@
+{
+  "schema": "xgc.interfaces.v1",
+  "owner": "xgc-chassis-hold",
+  "provides": [
+    {
+      "id": "chassis.headers",
+      "major": 1,
+      "definition": "include/xgc/chassis_hold/chassis_hold.hpp",
+      "test": "test/hold_trace_test.cpp",
+      "artifact": "libxgc-chassis-hold-dev"
+    },
+    {
+      "id": "chassis.shared",
+      "major": 1,
+      "definition": "include/xgc/chassis_hold/chassis_hold.hpp",
+      "test": "test/hold_trace_test.cpp",
+      "artifact": "libxgc-chassis-hold2"
+    }
+  ],
+  "consumes": [
+    {
+      "id": "xrpc.http-headers",
+      "major": 2,
+      "owner": "xgc-xrpc",
+      "minimum": "libxgc-xrpc-dev",
+      "phases": [
+        "build"
+      ],
+      "surface": "headers",
+      "install": "none",
+      "release": "rebuild",
+      "callsite": "include/xgc/chassis_hold/http_adapter.hpp",
+      "test": "test/host_shapes_http_test.cpp",
+      "producer_output": "libxgc-xrpc-dev",
+      "ci_input": true,
+      "requires": true
+    },
+    {
+      "id": "xrpc.http-shared",
+      "major": 2,
+      "owner": "xgc-xrpc",
+      "minimum": "libxgc-xrpc3",
+      "phases": [
+        "runtime"
+      ],
+      "surface": "abi",
+      "install": "required",
+      "release": "verify",
+      "callsite": "include/xgc/chassis_hold/http_adapter.hpp",
+      "test": "test/host_shapes_http_test.cpp"
+    },
+    {
+      "id": "xrpc.udp-headers",
+      "major": 1,
+      "owner": "xgc-xrpc",
+      "minimum": "libxgc-xrpc-udp-dev",
+      "phases": [
+        "build"
+      ],
+      "surface": "headers",
+      "install": "none",
+      "release": "rebuild",
+      "callsite": "src/udp_endpoint.cpp",
+      "test": "test/udp_endpoint_test.cpp",
+      "producer_output": "libxgc-xrpc-udp-dev",
+      "ci_input": true,
+      "requires": true
+    },
+    {
+      "id": "xrpc.udp-shared",
+      "major": 1,
+      "owner": "xgc-xrpc",
+      "minimum": "libxgc-xrpc-udp2",
+      "phases": [
+        "runtime"
+      ],
+      "surface": "abi",
+      "install": "required",
+      "release": "verify",
+      "callsite": "src/udp_endpoint.cpp",
+      "test": "test/udp_endpoint_test.cpp"
+    },
+    {
+      "id": "state-machine.owner-loop",
+      "major": 1,
+      "owner": "xgc-state-machine",
+      "minimum": "libxgc-state-machine-dev",
+      "phases": [
+        "build"
+      ],
+      "surface": "headers",
+      "install": "none",
+      "release": "rebuild",
+      "callsite": "src/hold_state.hpp",
+      "test": ".xgc2/scripts/build-ci.sh",
+      "producer_output": "libxgc-state-machine-dev",
+      "ci_input": true,
+      "requires": true
+    }
+  ]
+}

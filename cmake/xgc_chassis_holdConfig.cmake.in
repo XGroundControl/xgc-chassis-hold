@@ -1,0 +1,19 @@
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+
+# Components: core (domain, JSON service and facade), udp (udp.v1 endpoint and the xgc-hold tool) and http (adapter for an
+# xrpc http.v1 host). udp and http are present when the package was built with them.
+include("${CMAKE_CURRENT_LIST_DIR}/xgc_chassis_holdCoreTargets.cmake")
+set(xgc_chassis_hold_core_FOUND TRUE)
+if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/xgc_chassis_holdUdpTargets.cmake")
+  include("${CMAKE_CURRENT_LIST_DIR}/xgc_chassis_holdUdpTargets.cmake")
+  set(xgc_chassis_hold_udp_FOUND TRUE)
+endif()
+if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/xgc_chassis_holdHttpTargets.cmake")
+  # The header of the adapter names xrpc types: consumers get the xrpc http component with it.
+  find_dependency(xgc_xrpc 0.2.1 COMPONENTS http)
+  include("${CMAKE_CURRENT_LIST_DIR}/xgc_chassis_holdHttpTargets.cmake")
+  set(xgc_chassis_hold_http_FOUND TRUE)
+endif()
+check_required_components(xgc_chassis_hold)

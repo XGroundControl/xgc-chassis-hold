@@ -1,0 +1,37 @@
+XGC Chassis HOLD copyright and license notices
+Scope: binary package libxgc-chassis-hold-dev 0.2.0-5.
+
+The development package installs XGC Chassis HOLD headers, CMake package files
+and contract documents. It does not install xgc-state-machine, nlohmann-json
+or XRPC header files; those remain in their own development packages. In
+non-bionic packages, http_adapter.hpp contains the interface reference
+#include <xgc/xrpc/http.hpp>. That is a reference to the separately shipped
+XRPC development header, not a copy of XRPC payload in this package. The
+separately shipped XRPC package copyright states "Copyright: XGC Team" and
+"License: Apache-2.0".
+
+XGC Chassis HOLD original material
+Copyright (c) 2026 XGC Team
+License: MIT
+
+MIT License
+
+Copyright (c) 2026 XGC Team
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
