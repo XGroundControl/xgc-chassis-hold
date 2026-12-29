@@ -1,0 +1,10 @@
+XGC Chassis HOLD
+Copyright (c) 2026 XGC Team
+
+The HOLD library, CLI and existing code retain the MIT license in LICENSE.
+The new test/check_deb_notices.py and .xgc2/scripts/json-sdk.sh tools use
+LicenseRef-XGC-NonCommercial-1.0. See LICENSES for the full text.
+
+The runtime includes code from the XGC State Machine headers under
+LicenseRef-XGC-NonCommercial-1.0. See .xgc2/copyright for package notices,
+including the terms for XRPC and nlohmann JSON.

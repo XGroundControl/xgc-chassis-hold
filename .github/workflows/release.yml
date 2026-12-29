@@ -1,0 +1,95 @@
+name: release
+on:
+  workflow_dispatch:
+    inputs:
+      expected_version:
+        required: true
+        type: string
+      expected_source_sha:
+        required: true
+        type: string
+      prepare_action:
+        type: choice
+        default: release
+        options: [release, compatibility-verify]
+      apt_overlay_url:
+        type: string
+        default: ""
+      dependency_set_digest:
+        type: string
+        default: ""
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+env:
+  XGC2_APT_OVERLAY_URL: ${{ inputs.apt_overlay_url }}
+  XGC2_DEPENDENCY_SET_DIGEST: ${{ inputs.dependency_set_digest }}
+jobs:
+  build-debs:
+    permissions:
+      contents: read
+    name: build-debs (${{ matrix.distribution }}, ${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {distribution: bionic, arch: amd64, runner: ubuntu-24.04, platform: linux/amd64, image: "ghcr.io/xgc-team/xgc2-images/xgc2-build-bionic-dev@sha256:3983366073524acad16db1a89da88294975d26fbb178c8cf29c4278803774180"}
+          - {distribution: bionic, arch: arm64, runner: ubuntu-24.04-arm, platform: linux/arm64, image: "ghcr.io/xgc-team/xgc2-images/xgc2-build-bionic-dev@sha256:3983366073524acad16db1a89da88294975d26fbb178c8cf29c4278803774180"}
+          - {distribution: focal, arch: amd64, runner: ubuntu-24.04, platform: linux/amd64, image: "ghcr.io/xgc-team/xgc2-images/xgc2-build-focal-dev@sha256:d41236a6f40b6da579558d0d28ff6065eb1b796b043b29d1baafc3f1f6ab4208"}
+          - {distribution: focal, arch: arm64, runner: ubuntu-24.04-arm, platform: linux/arm64, image: "ghcr.io/xgc-team/xgc2-images/xgc2-build-focal-dev@sha256:d41236a6f40b6da579558d0d28ff6065eb1b796b043b29d1baafc3f1f6ab4208"}
+          - {distribution: jammy, arch: amd64, runner: ubuntu-24.04, platform: linux/amd64, image: "ghcr.io/xgc-team/xgc2-images/xgc2-build-jammy-dev@sha256:e55e8ec7adf1429e8c7bff8c5ea3ed27e24870b8d72acf01bde76628547b74d6"}
+          - {distribution: jammy, arch: arm64, runner: ubuntu-24.04-arm, platform: linux/arm64, image: "ghcr.io/xgc-team/xgc2-images/xgc2-build-jammy-dev@sha256:e55e8ec7adf1429e8c7bff8c5ea3ed27e24870b8d72acf01bde76628547b74d6"}
+          - {distribution: noble, arch: amd64, runner: ubuntu-24.04, platform: linux/amd64, image: "ghcr.io/xgc-team/xgc2-images/xgc2-build-noble-dev@sha256:c6d65f38a18bf53c3c8826e3bb852775cc7e14d437ec20ec59f4064f83f49f0e"}
+          - {distribution: noble, arch: arm64, runner: ubuntu-24.04-arm, platform: linux/arm64, image: "ghcr.io/xgc-team/xgc2-images/xgc2-build-noble-dev@sha256:c6d65f38a18bf53c3c8826e3bb852775cc7e14d437ec20ec59f4064f83f49f0e"}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify the JSON headers
+        run: bash .xgc2/scripts/json-sdk.sh "${{ matrix.image }}" "$RUNNER_TEMP/header.deb"
+      - name: Validate preparation identity
+        env:
+          EXPECTED_VERSION: ${{ inputs.expected_version }}
+          EXPECTED_SOURCE_SHA: ${{ inputs.expected_source_sha }}
+          PREPARE_ACTION: ${{ inputs.prepare_action }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE_SHA"
+          test "$(awk '/^version:/ {print $2; exit}' .xgc2/product.yml)" = "$EXPECTED_VERSION"
+          case "$PREPARE_ACTION" in release|compatibility-verify) ;; *) exit 1;; esac
+          test -z "$XGC2_DEPENDENCY_SET_DIGEST" || [[ "$XGC2_DEPENDENCY_SET_DIGEST" =~ ^[0-9a-f]{64}$ ]]
+          test -z "$XGC2_APT_OVERLAY_URL" || [[ "$XGC2_DEPENDENCY_SET_DIGEST" =~ ^[0-9a-f]{64}$ ]]
+      - name: Build, test, package and run the tests against the installed packages
+        run: |
+          install -d .ci/build-manifests debs
+          docker run --rm --platform "${{ matrix.platform }}" \
+            -e XGC2_APT_SOURCE_URL \
+            -e PACKAGE_DISTRIBUTION="${{ matrix.distribution }}" \
+            -e XGC2_APT_OVERLAY_URL -e XGC2_DEPENDENCY_SET_DIGEST \
+            -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
+            -v "$GITHUB_WORKSPACE:/repo:ro" -v "$GITHUB_WORKSPACE/debs:/repo/debs" \
+            -v "$RUNNER_TEMP/header.deb:/header.deb:ro" \
+            "${{ matrix.image }}" \
+            bash -lc 'set -euo pipefail; trap "chown -R $HOST_UID:$HOST_GID /repo/debs" EXIT; dpkg -i /header.deb; git config --global --add safe.directory /repo; /repo/.xgc2/scripts/build-ci.sh /scratch/chassis-hold'
+      - name: Create strict source-bound build manifest
+        run: |
+          version="$(awk '/^version:/ {print $2; exit}' .xgc2/product.yml)"
+          python3 .xgc2/scripts/xgc2_artifact_manifest.py build \
+            --deb-dir debs --output-dir .ci/build-manifests \
+            --product xgc-chassis-hold --product-version "$version" \
+            --distribution "${{ matrix.distribution }}" --architecture "${{ matrix.arch }}" \
+            --source-sha "$GITHUB_SHA" --ci-run-id "$GITHUB_RUN_ID" \
+            --ci-workflow "$GITHUB_WORKFLOW" --ci-workflow-ref "$GITHUB_WORKFLOW_REF"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: ${{ inputs.prepare_action == 'release' }}
+        with:
+          name: libxgc-chassis-hold-dev-debs-${{ matrix.distribution }}-${{ matrix.arch }}
+          path: |
+            debs/*.deb
+            .ci/build-manifests/*.json
+          include-hidden-files: true
+          retention-days: 14
+          if-no-files-found: error
