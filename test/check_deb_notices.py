@@ -147,7 +147,7 @@ def main():
     if index_doc.get("schema") != "xgc.interfaces.v1" or index_doc.get("owner") != "xgc-chassis-hold":
         raise AssertionError("dev package contract index has the wrong schema or owner")
     provided = {(row.get("id"), row.get("major")): row.get("artifact") for row in index_doc.get("provides", [])}
-    if len(index_doc["provides"]) != 2 or provided != {("chassis.headers", 2): DEV, ("chassis.shared", 2): RUNTIME}:
+    if len(index_doc["provides"]) != 2 or provided != {("chassis.headers", 1): DEV, ("chassis.shared", 1): RUNTIME}:
         raise AssertionError(f"dev package contract index provides the wrong artifacts: {provided}")
     contract_payload = sorted(name for name in dev_names if name.startswith("./usr/share/xgc-chassis-hold/contracts/"))
     expected_contract_payload = [

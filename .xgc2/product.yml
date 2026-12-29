@@ -24,10 +24,10 @@ ownership:
   - /usr/bin/xgc-hold
 release:
   apt_versions:
-    bionic: 0.2.0-5~bionic
-    focal: 0.2.0-5~focal
-    jammy: 0.2.0-5~jammy
-    noble: 0.2.0-5~noble
+    bionic: 0.2.0-6~bionic
+    focal: 0.2.0-6~focal
+    jammy: 0.2.0-6~jammy
+    noble: 0.2.0-6~noble
   ci_workflow: ci.yml
   dependency_policy:
     xgc-state-machine: rebuild
@@ -53,4 +53,4 @@ usage:
     machine headers are private build inputs. /usr/bin/xgc-hold is the command line client. Command-gated
     completion does not confirm physical rest.
   smoke_test: cmake --find-package -DNAME=xgc_chassis_hold -DCOMPILER_ID=GNU -DLANGUAGE=CXX -DMODE=EXIST
-version: 0.2.0-5
+version: 0.2.0-6
